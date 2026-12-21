@@ -1,0 +1,42 @@
+---
+# no_log censoring check.
+#
+# Registers and prints a fake marker value only inside tasks marked
+# `no_log: true`, so a run's job events must carry Ansible's censored message
+# and never the marker itself. The marker is a fake value, not a secret.
+#
+# Used by the Stackweaver MCP server's live check (#1387, AC-05): the check runs
+# this playbook through a launcher, reads the job's events through the MCP job
+# events tool and fails if the marker appears in any answer. Pass a unique
+# marker per run with the extra variable `mcp_canary`.
+#
+# Runs on the executor itself (connection: local), so it needs no target host.
+
+- name: Prove no_log hides a value from job output
+  hosts: all
+  connection: local
+  gather_facts: false
+
+  vars:
+    mcp_canary: "SWCANARY-no-log-fake-marker"
+
+  tasks:
+    - name: Register the marker without logging it
+      ansible.builtin.set_fact:
+        hidden_marker: "{{ mcp_canary }}"
+      no_log: true
+
+    - name: Print the marker in a censored task
+      ansible.builtin.command: "echo {{ hidden_marker }}"
+      register: hidden_echo
+      changed_when: false
+      no_log: true
+
+    - name: Use the registered output in a censored task
+      ansible.builtin.debug:
+        msg: "{{ hidden_echo.stdout }}"
+      no_log: true
+
+    - name: Announce the end of the check
+      ansible.builtin.debug:
+        msg: "no-log-check finished on {{ inventory_hostname }}"
