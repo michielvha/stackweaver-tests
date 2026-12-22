@@ -1,0 +1,9 @@
+- name: Roll back demo application
+  hosts: demo
+  gather_facts: false
+  vars:
+    ansistrano_deploy_to: "{{ demo_deploy_root }}"
+    ansistrano_remove_rolled_back: false
+    ansistrano_allow_anonymous_stats: false
+  roles:
+    - role: ansistrano.rollback

@@ -1,0 +1,9 @@
+all:
+  children:
+    demo:
+      hosts:
+        demo01:
+          ansible_host: 192.0.2.10
+          ansible_user: deploy
+      vars:
+        demo_deploy_root: /home/deploy/ansistrano-demo

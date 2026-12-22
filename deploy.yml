@@ -1,0 +1,16 @@
+- name: Deploy demo application
+  hosts: demo
+  gather_facts: false
+  vars:
+    ansistrano_deploy_via: copy
+    ansistrano_deploy_from: "{{ playbook_dir }}/files/app/{{ demo_version }}/"
+    ansistrano_deploy_to: "{{ demo_deploy_root }}"
+    ansistrano_keep_releases: 3
+    ansistrano_allow_anonymous_stats: false
+  pre_tasks:
+    - name: Select a valid demo version
+      ansible.builtin.assert:
+        that:
+          - demo_version | default('') in ['v1', 'v2']
+  roles:
+    - role: ansistrano.deploy
