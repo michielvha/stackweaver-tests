@@ -1,0 +1,11 @@
+- name: Verify the provisioned Linux VM
+  hosts: provisioned_lab
+  gather_facts: false
+  tasks:
+    - name: Check that the provisioned VM responds over SSH
+      ansible.builtin.ping:
+    - name: Write a demonstration configuration file
+      ansible.builtin.copy:
+        content: "Stackweaver provisioned VM\n"
+        dest: /tmp/stackweaver-provisioned-demo.txt
+        mode: '0644'

@@ -1,0 +1,7 @@
+all:
+  children:
+    provisioned_lab:
+      hosts:
+        stackweaver-proxmox-demo:
+          ansible_host: 192.0.2.10
+          ansible_user: deploy
