@@ -1,0 +1,7 @@
+all:
+  children:
+    backup_demo:
+      hosts:
+        backup01:
+          ansible_host: 192.0.2.10
+          ansible_user: deploy
