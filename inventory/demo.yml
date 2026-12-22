@@ -1,0 +1,9 @@
+all:
+  children:
+    windows_demo:
+      hosts:
+        windows01:
+          ansible_host: windows-lab.example.com
+          ansible_connection: ssh
+          ansible_port: 22
+          ansible_shell_type: cmd

@@ -1,0 +1,16 @@
+- name: Manage the 7-Zip package on Windows
+  hosts: windows_demo
+  gather_facts: false
+  tasks:
+    - name: Install 7-Zip with Chocolatey
+      chocolatey.chocolatey.win_chocolatey:
+        name: 7zip
+        state: present
+    - name: Inspect the installed executable
+      ansible.windows.win_stat:
+        path: 'C:\Program Files\7-Zip\7z.exe'
+      register: seven_zip
+    - name: Confirm 7-Zip is present
+      ansible.builtin.assert:
+        that:
+          - seven_zip.stat.exists
