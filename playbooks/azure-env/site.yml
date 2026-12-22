@@ -1,0 +1,26 @@
+# Shows which Azure settings an attached Azure credential gives a job, with the values masked.
+- name: Azure credential environment
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    names: [AZURE_CLIENT_ID, AZURE_TENANT, AZURE_SUBSCRIPTION_ID, ARM_SUBSCRIPTION_ID]
+  tasks:
+    - name: Print each variable masked
+      ansible.builtin.debug:
+        msg: "{{ item }}={{ (value[:4] ~ '****' ~ value[-4:] ~ ' length ' ~ value | length) if value else 'UNSET' }}"
+      vars:
+        value: "{{ lookup('ansible.builtin.env', item) }}"
+      loop: "{{ names }}"
+
+    - name: Read a secret without subscription_id
+      azure.azcollection.azure_rm_keyvaultsecret_info:
+        auth_source: env
+        vault_uri: https://example-vault.vault.azure.net
+        name: example
+      register: kv
+      ignore_errors: true
+
+    - name: Say how far the module got
+      ansible.builtin.debug:
+        msg: "{{ (kv.msg | default('no message')) [:300] }}"
