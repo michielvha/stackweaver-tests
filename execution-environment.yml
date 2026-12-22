@@ -1,0 +1,12 @@
+version: 3
+images:
+  base_image:
+    name: quay.io/ansible/awx-ee@sha256:eaab9b09f731e3561ee0d932123a9971c76095555520f71da7ff4f2d433b4c99
+dependencies:
+  python_interpreter:
+    python_path: /usr/bin/python3.12
+  galaxy: collections.yml
+  python:
+    - jmespath==1.0.1
+options:
+  user: '1000'

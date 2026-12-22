@@ -1,0 +1,16 @@
+- name: Verify the execution environment
+  hosts: ee_demo
+  connection: local
+  gather_facts: false
+  vars:
+    services:
+      - name: example
+        enabled: true
+      - name: disabled
+        enabled: false
+  tasks:
+    - name: Verify the installed collection and Python dependency
+      ansible.builtin.assert:
+        that:
+          - (services | community.general.json_query('[?enabled].name')) == ['example']
+        success_msg: Execution environment dependency check passed
