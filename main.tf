@@ -24,9 +24,6 @@ resource "proxmox_virtual_environment_vm" "demo" {
 
   agent {
     enabled = true
-    wait_for_ip {
-      ipv4 = true
-    }
   }
 
   cpu {
