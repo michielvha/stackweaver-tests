@@ -1,0 +1,63 @@
+- name: Back up and restore a dedicated demo file
+  hosts: backup_demo
+  become: true
+  vars:
+    demo_root: /opt/stackweaver-restic-demo
+  environment:
+    RESTIC_REPOSITORY: "{{ demo_root }}/repository"
+    RESTIC_PASSWORD_FILE: "{{ demo_root }}/password"
+  tasks:
+    - name: Install restic
+      ansible.builtin.apt:
+        name: restic
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Create the demo data directory
+      ansible.builtin.file:
+        path: "{{ demo_root }}/data"
+        state: directory
+        mode: '0700'
+    - name: Create a predictable test file
+      ansible.builtin.copy:
+        content: "Stackweaver restic restore demo\n"
+        dest: "{{ demo_root }}/data/message.txt"
+        mode: '0600'
+    - name: Check the repository configuration
+      ansible.builtin.stat:
+        path: "{{ demo_root }}/repository/config"
+      register: repository_config
+    - name: Initialize the dedicated restic repository
+      ansible.builtin.command: restic init
+      when: not repository_config.stat.exists
+    - name: Back up the demo directory
+      ansible.builtin.command:
+        argv:
+          - restic
+          - backup
+          - --tag
+          - stackweaver-demo
+          - "{{ demo_root }}/data"
+    - name: Remove the previous dedicated restore directory
+      ansible.builtin.file:
+        path: "{{ demo_root }}/restored"
+        state: absent
+    - name: Restore the latest demo backup into a separate directory
+      ansible.builtin.command:
+        argv:
+          - restic
+          - restore
+          - latest
+          - --tag
+          - stackweaver-demo
+          - --target
+          - "{{ demo_root }}/restored"
+    - name: Read the restored test file
+      ansible.builtin.slurp:
+        src: "{{ demo_root }}/restored{{ demo_root }}/data/message.txt"
+      register: restored_message
+    - name: Verify the restored bytes
+      ansible.builtin.assert:
+        that:
+          - (restored_message.content | b64decode) == 'Stackweaver restic restore demo\n'
+        success_msg: Restic restore verification passed

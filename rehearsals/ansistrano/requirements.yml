@@ -1,0 +1,5 @@
+roles:
+  - name: ansistrano.deploy
+    version: "4.7.0"
+  - name: ansistrano.rollback
+    version: "4.1.1"

@@ -1,0 +1,24 @@
+- name: Install Docker on an Ubuntu lab VM
+  hosts: docker_lab
+  gather_facts: true
+  become: true
+  vars:
+    docker_edition: ce
+    docker_packages_state: present
+    docker_install_compose_plugin: true
+    docker_users: []
+  pre_tasks:
+    - name: Confirm the lab image is Ubuntu 24.04
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Ubuntu'
+          - ansible_facts.distribution_version == '24.04'
+  roles:
+    - role: geerlingguy.docker
+  post_tasks:
+    - name: Check that the Docker daemon responds
+      ansible.builtin.command: docker version
+      changed_when: false
+    - name: Check the Docker Compose plugin
+      ansible.builtin.command: docker compose version
+      changed_when: false
