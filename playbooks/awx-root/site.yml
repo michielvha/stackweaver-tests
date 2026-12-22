@@ -4,18 +4,16 @@
 - name: Project root settings
   hosts: all
   tasks:
-    - name: Working directory of the play
-      ansible.builtin.command: pwd
-      delegate_to: localhost
-      run_once: true
-      changed_when: false
-      register: cwd
     - name: Report and check the effective configuration
+      vars:
+        gathering: "{{ lookup('ansible.builtin.config', 'DEFAULT_GATHERING') }}"
+        cwd: "{{ lookup('ansible.builtin.config', 'RETRY_FILES_SAVE_PATH') | dirname }}"
       ansible.builtin.assert:
         that:
-          - lookup('ansible.builtin.config', 'DEFAULT_GATHERING') == 'smart'
-          - ansible_config_file == cwd.stdout ~ '/ansible.cfg'
-        success_msg: "GATHERING={{ lookup('ansible.builtin.config', 'DEFAULT_GATHERING') }} CFG={{ ansible_config_file }} CWD={{ cwd.stdout }}"
+          - gathering == 'smart'
+          - ansible_config_file == cwd ~ '/ansible.cfg'
+        success_msg: "GATHERING={{ gathering }} CFG={{ ansible_config_file }} CWD={{ cwd }}"
+        fail_msg: "GATHERING={{ gathering }} CFG={{ ansible_config_file }} CWD={{ cwd }}"
     - name: Role from the root ansible.cfg roles_path
       ansible.builtin.include_role:
         name: cfg_role
