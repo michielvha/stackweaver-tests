@@ -1,0 +1,4 @@
+---
+- name: Task file from the shared directory
+  ansible.builtin.debug:
+    msg: "SHARED-TASKS ran on {{ inventory_hostname }}"

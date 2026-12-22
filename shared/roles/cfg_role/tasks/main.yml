@@ -1,0 +1,4 @@
+---
+- name: Role found through the root ansible.cfg roles_path
+  ansible.builtin.debug:
+    msg: "CFG-ROLE ran on {{ inventory_hostname }}"

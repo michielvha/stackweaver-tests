@@ -1,0 +1,30 @@
+---
+# AWX runs a playbook from the project root, with the ansible.cfg there. This playbook sits two
+# directories below it and fails unless the job does the same.
+- name: Project root settings
+  hosts: all
+  tasks:
+    - name: Working directory of the play
+      ansible.builtin.command: pwd
+      delegate_to: localhost
+      run_once: true
+      changed_when: false
+      register: cwd
+    - name: Report and check the effective configuration
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.config', 'DEFAULT_GATHERING') == 'smart'
+          - ansible_config_file == cwd.stdout ~ '/ansible.cfg'
+        success_msg: "GATHERING={{ lookup('ansible.builtin.config', 'DEFAULT_GATHERING') }} CFG={{ ansible_config_file }} CWD={{ cwd.stdout }}"
+    - name: Role from the root ansible.cfg roles_path
+      ansible.builtin.include_role:
+        name: cfg_role
+    - name: Role installed from the requirements next to the playbook
+      ansible.builtin.include_role:
+        name: geerlingguy.repo-epel
+      when: false
+    - name: Galaxy role is on the role path
+      ansible.builtin.import_role:
+        name: geerlingguy.repo-epel
+      when: false
+
